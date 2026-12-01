@@ -1,35 +1,131 @@
-  ## Access the Applications : 
-  
- frontend: http://localhost
+# Full-Stack Docker App
 
- backend API: http://localhost:3001
+A containerized three-tier web application built with **Nginx**, **Node.js (Express)**, and **PostgreSQL**, orchestrated with **Docker Compose** using isolated networks, service healthchecks, and persistent storage.
+
+---
+
+## Architecture
+
+The stack separates public-facing traffic from database access across two Docker bridge networks:
+
+```text
+Browser
+  |
+  +---> frontend (Nginx :80)       [frontend-net]
+  |
+  +---> backend (Node.js :3001)    [frontend-net, backend-net]
+          |
+          +---> db (PostgreSQL :5432, internal only)  [backend-net]
+                  |
+                  +---> volume: postgres-data
+```
+
+* **Network isolation:** `frontend` cannot reach `db` directly; only `backend` bridges `frontend-net` and `backend-net`.
+* **Startup ordering:** `backend` waits for `db` to pass its `pg_isready` healthcheck (`condition: service_healthy`) and includes startup connection retries.
+* **Persistence & seeding:** Database data persists in the `postgres-data` named volume, and [Backend/init.sql](Backend/init.sql) creates and seeds the `items` table on first initialization.
+
+---
 
 ## Services & Port Mappings
 
-| Service | Port | Description |
-| --- | --- | ---|
-| frontend | 80 | Nginx serving static files |
-| backend | 3001 | Node.js REST API |
-| database | 5432 | PostgreSQL database |
+| Service | Host Port | Container Port | Network(s) | Description |
+| --- | --- | --- | --- | --- |
+| `frontend` | `80` | `80` | `frontend-net` | Nginx serving static files from `./Frontend` |
+| `backend` | `3001` | `3001` | `frontend-net`, `backend-net` | Node.js / Express REST API |
+| `db` | - | `5432` | `backend-net` | PostgreSQL 15 Alpine database (internal only) |
 
-# Requirements to Gather from Developers to Convert an App to Docker
+---
+
+## Quick Start
+
+### Prerequisites
+
+* [Docker](https://www.docker.com/) and Docker Compose v2
+
+### 1. Configure Environment Variables
+
+Create your local `.env` file from the provided template (`.env` is gitignored):
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the values in `.env` if needed before starting the containers.
+
+### 2. Build and Start the Stack
+
+```bash
+docker compose up --build
+```
+
+### 3. Access the Application
+
+* **Frontend:** http://localhost
+* **Backend Health Check:** http://localhost:3001/app/health
+
+### Useful Commands
+
+```bash
+# Stop containers
+docker compose down
+
+# Stop containers and remove the PostgreSQL volume (resets database and re-runs init.sql)
+docker compose down -v
+```
+
+---
 
 ## API Endpoints
--   `GET /app/health` - Health check
--  `GET /api/items` - List all items
--    `POST /api/items` - Create new item
 
-## Enviroment Variables 
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/app/health` | API and database health check (also aliased at `/api/health`) |
+| `GET` | `/api/items` | List all items ordered newest first |
+| `POST` | `/api/items` | Create a new item (`{ "name": "Example" }`) |
+| `DELETE` | `/api/items/:id` | Delete an item by ID |
 
-###  Backend
-| Variable | Default | Description |
-| --- | --- | ---|
-| `PORT` | 3001 | API port |
-| `DATABASE_URL` | - | PostgreSQL connection string |
+---
 
-###  Database
-| Variable | Default | Description |
-| --- | --- | ---|
-| `POSTGRES_USER` | app | Database user |
-| `POSTGRES_PASSWORD` | secret | Database password |
-| `POSTGRES_DB` | myapp | Database name |
+## Environment Variables
+
+Defined in `.env` (see [.env.example](.env.example)):
+
+### Backend
+
+| Variable | Example / Default | Description |
+| --- | --- | --- |
+| `PORT` | `3001` | Port the Express server listens on |
+| `DATABASE_URL` | `postgresql://<user>:<password>@db:5432/<db>` | PostgreSQL connection string |
+
+### Database
+
+| Variable | Example | Description |
+| --- | --- | --- |
+| `POSTGRES_USER` | `your_db_user` | PostgreSQL superuser name |
+| `POSTGRES_PASSWORD` | `your_db_password` | PostgreSQL password |
+| `POSTGRES_DB` | `your_db_name` | Default database created on startup |
+
+---
+
+## Project Structure
+
+```text
+.
+├── Backend/
+│   ├── Dockerfile
+│   ├── init.sql
+│   ├── package.json
+│   └── server.js
+├── Frontend/
+│   └── index.html
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+└── README.md
+```
