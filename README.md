@@ -2,7 +2,7 @@
   
  frontend: http://localhost
 
- backend API: http//localhost:3001
+ backend API: http://localhost:3001
 
 ## Services & Port Mappings
 
@@ -31,5 +31,5 @@
 | Variable | Default | Description |
 | --- | --- | ---|
 | `POSTGRES_USER` | app | Database user |
-| `DATABASE_PASSWORD` | secret | Database password |
-| `DATABASE_DB` | myapp | Database name |
+| `POSTGRES_PASSWORD` | secret | Database password |
+| `POSTGRES_DB` | myapp | Database name |

@@ -13,7 +13,7 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ./Backend
     ports:
       - "3001:3001"
     environment:
@@ -23,7 +23,8 @@ services:
       - frontend-net
       - backend-net
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O-", "http://localhost:3001/api/health"]
       interval: 30s
