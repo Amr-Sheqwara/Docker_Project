@@ -1,0 +1,17 @@
+{
+    "name": "fullstack-backend",
+    "description": "Backend for fullstack Docker sample application",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "cors": "^2.8.5",
+        "express": "^4.17.2",
+        "express-rate-limit": "^7.1.5",
+        "pg": "^8.11.3"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}
