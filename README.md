@@ -165,3 +165,33 @@ Defined in `.env` (see [.env.example](.env.example)):
   docker build -t my-nodeapp ./project-2/node-app
   docker run -d -p 3000:3000 my-nodeapp
   ```
+
+---
+
+## Docker Hub Images
+
+Pre-built images are published to Docker Hub under **`amrsheqwara/docker-project`**.
+
+### Available Tags
+
+| Image Tag | Service | Exposed Port | Description |
+| --- | --- | --- | --- |
+| `amrsheqwara/docker-project:backend-v1` | Full-Stack Backend | `3001` | Node.js / Express REST API (non-root `nodejs` user) |
+| `amrsheqwara/docker-project:goapp-v1` | Go HTTP Service | `8080` | Multi-stage static Go binary on `alpine:3.21` |
+| `amrsheqwara/docker-project:nodeapp-v1` | Node.js + TypeScript | `3000` | Multi-stage compiled TypeScript API on `node:20-alpine` |
+
+### Pull and Run
+
+```bash
+# Go service
+docker pull amrsheqwara/docker-project:goapp-v1
+docker run -d -p 8080:8080 amrsheqwara/docker-project:goapp-v1
+
+# Node.js + TypeScript service
+docker pull amrsheqwara/docker-project:nodeapp-v1
+docker run -d -p 3000:3000 amrsheqwara/docker-project:nodeapp-v1
+
+# Full-stack backend (requires PostgreSQL DATABASE_URL)
+docker pull amrsheqwara/docker-project:backend-v1
+docker run -d -p 3001:3001 -e DATABASE_URL="postgresql://<user>:<password>@<host>:5432/<db>" amrsheqwara/docker-project:backend-v1
+```
