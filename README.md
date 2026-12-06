@@ -64,6 +64,12 @@ Update the values in `.env` if needed before starting the containers.
 docker compose up --build
 ```
 
+Or use the hardened Compose configuration (pinned Alpine images, internal DB network, resource limits, and log rotation):
+
+```bash
+docker compose -f docker-compose-optimised.yml up --build
+```
+
 ### 3. Access the Application
 
 * **Frontend:** http://localhost
@@ -118,14 +124,44 @@ Defined in `.env` (see [.env.example](.env.example)):
 ```text
 .
 ├── Backend/
+│   ├── .dockerignore
 │   ├── Dockerfile
 │   ├── init.sql
 │   ├── package.json
 │   └── server.js
 ├── Frontend/
 │   └── index.html
+├── project-2/
+│   ├── go-app/
+│   │   ├── .dockerignore
+│   │   ├── Dockerfile
+│   │   ├── Dockerfile-optimized
+│   │   └── main.go
+│   └── node-app/
+│       ├── .dockerignore
+│       ├── Dockerfile
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── src/
+│           └── server.ts
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
+├── docker-compose-optimised.yml
 └── README.md
 ```
+
+---
+
+## Multi-Stage Build Examples (`project-2/`)
+
+* **Go HTTP Service (`project-2/go-app`):** Compiles a static Go binary (`CGO_ENABLED=0`) in the builder stage and runs as a non-root user on `alpine:3.21` (`port 8080`).
+  ```bash
+  docker build -f ./project-2/go-app/Dockerfile-optimized -t my-goapp ./project-2/go-app
+  docker run -d -p 8080:8080 my-goapp
+  ```
+* **Node.js + TypeScript Service (`project-2/node-app`):** Compiles TypeScript in the builder stage and runs production-only dependencies as `USER node` on `node:20-alpine` (`port 3000`).
+  ```bash
+  docker build -t my-nodeapp ./project-2/node-app
+  docker run -d -p 3000:3000 my-nodeapp
+  ```
